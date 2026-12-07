@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatGPT Hesap Yöneticisi</title>
+<style>
+:root{color-scheme:light dark;--bg:#eceff3;--sf:#fff;--ink:#16212f;--mut:#667385;--ln:#d6dce4;--ok:#17855a;--okb:#e1f4ea;--no:#c8391f;--nob:#fde8e3;--wr:#9a6200;--wrb:#fcefd2;--bl:#2457c5;--blb:#e3ebfb}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1620;--sf:#18212e;--ink:#e6ecf4;--mut:#93a1b4;--ln:#2a3647;--ok:#4cd08f;--okb:#12352a;--no:#ff7a62;--nob:#3a1b16;--wr:#f0b84a;--wrb:#3a2e12;--bl:#7aa2ff;--blb:#172b52}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Roboto,system-ui,sans-serif}
+.w{padding:14px 12px 40px}
+h1{font-size:20px;margin:0}
+.top{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;justify-content:space-between}
+#nx{color:var(--mut);font-size:13px}
+#warn{display:none;margin:10px 0;padding:8px 10px;border-radius:8px;background:var(--wrb);color:var(--wr);font-size:13px}
+input,textarea,button{font:inherit;color:inherit}
+.in{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:9px 10px;min-width:0}
+.btn{border:1px solid var(--ln);background:var(--sf);border-radius:8px;padding:9px 12px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px;align-items:center}
+#q{flex:1 1 100%}
+.seg{display:flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden;background:var(--sf)}
+.seg button{border:0;background:none;padding:9px 12px}.seg button.on{background:var(--ink);color:var(--bg)}
+#na{flex:1 1 140px}
+.set{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mut);font-size:13px;margin-bottom:12px}
+.set input{width:56px;text-align:center;padding:6px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:12px;align-items:start}
+.c{background:var(--sf);border:1px solid var(--ln);border-left:6px solid var(--ok);border-radius:10px;padding:12px}
+.c.f{border-left-color:var(--no)}
+.pvt{font-size:11px;font-weight:600;color:var(--mut);border:1px solid var(--ln);border-radius:99px;padding:1px 7px;white-space:nowrap}
+.hd{display:flex;gap:6px;align-items:center}
+.nm{flex:1;min-width:0;border:0;background:none;font-weight:700;font-size:16px;padding:2px 0}
+.ic{border:0;background:none;color:var(--mut);padding:6px 8px;border-radius:6px;font-size:13px;min-height:36px}
+.stt{margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--okb);color:var(--ok)}
+.f .stt{background:var(--nob);color:var(--no)}
+.cd{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.lim{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;color:var(--ink);font-size:13px}
+.lim .in{width:54px;text-align:center;padding:6px}
+.pl{list-style:none;margin:8px 0 0;padding:0}
+.pr{display:grid;grid-template-columns:auto 1fr auto auto;gap:4px 6px;align-items:center;padding:6px 0;border-top:1px solid var(--ln)}
+.pr .nt{grid-column:1/-1}
+.pn{overflow-wrap:anywhere}.pr.d .pn{text-decoration:line-through;color:var(--mut)}
+.chip{border:0;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:500;min-height:32px}
+.s0{background:var(--blb);color:var(--bl)}.s1{background:var(--wrb);color:var(--wr)}.s2{background:var(--okb);color:var(--ok)}
+.nt{width:100%;min-height:56px;resize:vertical;background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:6px 8px;font-size:14px}
+.ap{width:100%;margin-top:8px}
+mark{background:var(--wrb);color:inherit;border-radius:3px}
+.em{grid-column:1/-1;padding:28px 0;color:var(--mut);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+dialog{background:var(--sf);color:var(--ink);border:1px solid var(--ln);border-radius:12px;width:92vw;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{font-size:16px;margin:0 0 4px}dialog p{margin:0 0 8px;color:var(--mut);font-size:13px}
+dialog textarea{width:100%;min-height:100px;margin-bottom:8px}
+#err{color:var(--no);font-size:12px}
+</style></head><body>
+<div class="w">
+<div class="top"><h1>ChatGPT Hesap Yöneticisi</h1><div id="nx"></div></div>
+<div id="warn">Bu telefonun WebView sürümü eski: hesaplar giriş oturumunu paylaşabilir. Android System WebView’ı Play Store’dan güncelle.</div>
+<div class="bar">
+<input id="q" class="in" type="search" placeholder="Proje, not veya hesap ara…" aria-label="Ara">
+<div class="seg"><button data-f="all">Tümü <span id="cAll"></span></button><button data-f="free">Boşta <span id="cFree"></span></button><button data-f="full">Dolu <span id="cFull"></span></button></div>
+<button class="btn pri" data-a="next">Boşta olana geç</button>
+</div>
+<div class="bar">
+<input id="na" class="in" placeholder="Yeni hesap adı" aria-label="Yeni hesap adı"><button class="btn" id="add">Hesap ekle</button>
+</div>
+<div class="set">
+<label>Varsayılan süre <input id="hrs" class="in" type="number" min="1" max="999" inputmode="numeric"> saat</label>
+<label><input type="checkbox" id="det"> Limiti otomatik algıla</label>
+<label hidden><input type="checkbox" id="cont"> Süre dolunca “Devam et”e bas</label>
+<button class="btn" id="bulkb">Toplu ekle / Yedek</button>
+</div>
+<div id="app" class="g"></div>
+<div class="set" style="justify-content:center;margin-top:18px">Hexcode 1982</div>
+</div>
+<dialog id="dlg">
+<h2>Toplu hesap ekle</h2><p>Her satıra bir hesap adı yaz.</p>
+<textarea id="bulk" class="in"></textarea><button class="btn pri" id="bulkAdd">Ekle</button>
+<h2 style="margin-top:16px">Yedek</h2><p>Taşımak için metni kopyala, geri yüklemek için yapıştır.</p>
+<textarea id="bak" class="in"></textarea><button class="btn" id="bakLoad">Yedekten yükle</button> <span id="err"></span>
+<div style="text-align:right"><button class="btn" id="cls">Kapat</button></div>
+</dialog>
+<script>
+const FIX='chatgpt';
+const A=window.Android||{open(){},ext(){},clear(){},profiles(){return true},preload(){},reload(){},resume(){},alarm(){},cancel(){},toast(){},close(){},saveState(){},loadState(){return''}};
+const $=s=>document.querySelector(s),U=()=>Math.random().toString(36).slice(2,9),K='hesapAndroid1';
+const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lc=s=>String(s).toLocaleLowerCase('tr'),ST=['Devam','Yarım','Bitti'];
+const SEED=['Atahan Vardar','Bilsem Öğrenci','Figen Eğin','Figen EĞİN (2)','Fomilk','HACK_NET','JURTA','efe eğin','Mark Holder','veli misafir','mostem yeni fikirler','mostem roket','yiğit 434','Ntaie','Sami Nayir','TEKNOFES 7/A','YEDİ A İKİ BİN YİRMİ Ü…','yigit efe','Yiğit efe (kişi)','Yiğit efe Eğitim'];
+let S={acc:[],hrs:5},q='',flt='all',cd=null;
+/*NORM*/
+function norm(s){const o={acc:[],hrs:5};if(!s||!Array.isArray(s.acc))return o;
+ const id=v=>String(v==null?'':v).replace(/\W/g,'').slice(0,24)||U(),str=(v,n)=>String(v==null?'':v).slice(0,n);
+ o.hrs=Math.min(999,Math.max(1,+s.hrs||5));if(typeof s.det==='boolean')o.det=s.det;o.cont=!!s.cont;o.upd=+s.upd||0;
+ o.log=(Array.isArray(s.log)?s.log:[]).slice(-500).map(x=>({t:+(x&&x.t)||0,id:id(x&&x.id)}));
+ o.acc=s.acc.slice(0,200).filter(a=>a&&typeof a==='object').map(a=>({id:id(a.id),name:str(a.name||'Hesap',80),until:+a.until||0,sig:str(a.sig,220),ign:str(a.ign,220),auto:!!a.auto,pend:+a.pend||0,used:+a.used||0,prov:FIX,chrome:/^[\w \-]{0,40}$/.test(str(a.chrome,40))?str(a.chrome,40):'',
+  prj:(Array.isArray(a.prj)?a.prj:[]).slice(0,500).filter(p=>p&&typeof p==='object').map(p=>({id:id(p.id),name:str(p.name,200),st:[0,1,2].includes(+p.st)?+p.st:0,note:str(p.note,5000),o:typeof p.o==='boolean'?p.o:undefined}))}));
+ return o}
+/*NEND*/
+(()=>{const c=[];try{c.push(JSON.parse(localStorage.getItem(K)))}catch(e){}try{const f=window.Android.loadState&&window.Android.loadState();if(f)c.push(JSON.parse(f))}catch(e){}
+ const v=c.filter(x=>x&&Array.isArray(x.acc)).map(norm).sort((a,b)=>b.upd-a.upd)[0];if(v)S=v})();
+let syncT;const save=()=>{S.upd=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}clearTimeout(syncT);syncT=setTimeout(()=>{try{window.Android.saveState&&window.Android.saveState(JSON.stringify(S))}catch(e){}},1500)};
+const full=a=>a.until>Date.now();
+const PROV={chatgpt:{n:'ChatGPT',url:'https://chatgpt.com/'}};const pv=a=>PROV[FIX];
+function go(a){a.used=Date.now();save();pv(a).ext?A.ext(pv(a).url):A.open(a.id,a.name,pv(a).url)}
+function fmt(ms){const s=Math.max(0,Math.ceil(ms/1e3)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return d?`${d}g ${h}s ${m}dk`:h?`${h}s ${String(m).padStart(2,'0')}dk ${x}sn`:`${m}dk ${x}sn`}
+function when(t){const d=new Date(t),dd=Math.round((new Date(t).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);return(dd==0?'bugün ':dd==1?'yarın ':d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' ')+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
+function hl(t){if(!q)return E(t);const i=lc(t).indexOf(q);return i<0?E(t):E(t.slice(0,i))+'<mark>'+E(t.slice(i,i+q.length))+'</mark>'+E(t.slice(i+q.length))}
+const hit=p=>lc(p.name).includes(q)||lc(p.note||'').includes(q);
+function pr(p){const o=p.o??!!p.note;return`<li class="pr${p.st==2?' d':''}" data-p="${p.id}"><button class="chip s${p.st}" data-a="cyc">${ST[p.st]}</button><span class="pn">${hl(p.name)}</span><button class="ic" data-a="nt">Not</button><button class="ic" data-a="dp" aria-label="Projeyi sil">×</button>${o?`<textarea class="nt" data-a="nt" placeholder="Devir notu: ne yapıldı, sıradaki adım ne?" aria-label="Devir notu">${E(p.note||'')}</textarea>`:''}</li>`}
+function card(a){const f=full(a),nh=!q||lc(a.name).includes(q),ps=a.prj.filter(p=>nh||hit(p));
+return`<article class="c${f?' f':''}" data-i="${a.id}"><div class="hd"><input class="nm" data-a="rn" value="${E(a.name)}" aria-label="Hesap adı"><button class="btn pri" data-a="open">Aç</button><button class="ic" data-a="del">${cd==a.id?'Emin misin?':'Sil'}</button></div><div class="stt">${f?`<b>Dolu</b>, açılışa kalan<div class="cd" data-t="${a.until}">${fmt(a.until-Date.now())}</div><small>Açılış: ${when(a.until)}${a.auto?' (otomatik algılandı)':''}</small><div class="lim"><button class="btn" data-a="free">Boşta say</button></div>`:`<b>Boşta</b><div class="lim">Kalan <input class="in h" type="number" min="0" max="999" inputmode="numeric" value="${S.hrs}" aria-label="Saat"> sa <input class="in m" type="number" min="0" max="59" inputmode="numeric" value="0" aria-label="Dakika"> dk <button class="btn" data-a="full">Limit doldu</button></div>`}</div><ul class="pl">${ps.map(pr).join('')}</ul><input class="in ap" data-a="ap" placeholder="Proje ekle, Enter’a bas" aria-label="Proje ekle"></article>`}
+function sum(){const n=Date.now(),fr=S.acc.filter(a=>!(a.until>n)).length,fu=S.acc.filter(a=>a.until>n).sort((a,b)=>a.until-b.until);
+$('#cAll').textContent=S.acc.length;$('#cFree').textContent=fr;$('#cFull').textContent=fu.length;
+const t0=new Date().setHours(0,0,0,0),nl=(S.log||[]).filter(x=>x.t>=t0).length;
+$('#nx').textContent=(fu.length?`Sıradaki açılış: ${fu[0].name}, ${fmt(fu[0].until-n)} sonra`:S.acc.length?'Tüm hesaplar boşta':'')+(nl?`, bugün ${nl} limit`:'')}
+function render(){const v=S.acc.filter(a=>{const f=full(a);if(flt=='free'&&f||flt=='full'&&!f)return false;return!q||lc(a.name).includes(q)||a.prj.some(hit)}).sort((a,b)=>(full(a)-full(b))||(full(a)?a.until-b.until:0));
+$('#app').innerHTML=v.length?v.map(card).join(''):`<div class="em">${S.acc.length?'Eşleşen hesap ya da proje yok.':'Henüz hesap yok. Ekle ya da listeyi toplu yapıştır.<button class="btn pri" data-a="seed">Görseldeki 20 hesabı ekle</button>'}</div>`;
+document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.f==flt));
+if(document.activeElement!==$('#hrs'))$('#hrs').value=S.hrs;$('#det').checked=S.det!==false;$('#cont').checked=!!S.cont;sum()}
+function addAcc(n,p){const v=FIX;n.map(s=>s.trim()).filter(Boolean).forEach(x=>S.acc.push({id:U(),name:x,until:0,prj:[],prov:v}));save();render()}
+const find=t=>{const c=t.closest('.c'),a=c&&S.acc.find(x=>x.id==c.dataset.i),li=t.closest('.pr');return{c,a,p:li&&a&&a.prj.find(x=>x.id==li.dataset.p)}};
+$('#app').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||/INPUT|TEXTAREA/.test(b.tagName))return;const k=b.dataset.a;
+if(k=='seed')return addAcc(SEED);
+const{c,a,p}=find(b);if(!a)return;
+if(k=='open'){go(a);return}
+if(k=='full'){const h=+c.querySelector('.h').value||0,m=+c.querySelector('.m').value||0;a.until=Date.now()+((h||m)?(h*60+m)*6e4:S.hrs*36e5);was[a.id]=true;a.auto=false;logLim(a.id);A.alarm(a.id,a.name,String(a.until))}
+else if(k=='free'){a.until=0;a.ign=a.sig||a.ign||'';a.sig='';a.auto=false;A.cancel(a.id)}
+else if(k=='del'){if(cd==a.id){S.acc=S.acc.filter(x=>x!=a);cd=null;A.cancel(a.id);A.clear(a.id)}else cd=a.id}
+else if(k=='cyc')p.st=(p.st+1)%3;
+else if(k=='nt')p.o=!(p.o??!!p.note);
+else if(k=='dp')a.prj=a.prj.filter(x=>x!=p);
+if(k!='del')cd=null;save();render()});
+$('#app').addEventListener('change',e=>{const t=e.target,k=t.dataset.a,{a,p}=find(t);if(!a)return;
+if(k=='rn'){a.name=t.value.trim()||a.name;t.value=a.name;save()}else if(k=='nt'&&p){p.note=t.value;save()}});
+$('#app').addEventListener('keydown',e=>{const t=e.target;if(e.key!='Enter'||t.dataset.a!='ap'||!t.value.trim())return;const{a}=find(t);a.prj.push({id:U(),name:t.value.trim(),st:0,note:''});save();render();const n=document.querySelector(`.c[data-i="${a.id}"] .ap`);n&&n.focus()});
+document.querySelector('[data-a="next"]').onclick=()=>{const a=S.acc.find(x=>!full(x));if(a)go(a);else $('#nx').textContent='Şu an boşta hesap yok'};
+$('#q').addEventListener('input',e=>{q=lc(e.target.value.trim());render()});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){flt=b.dataset.f;render()}});
+const na=()=>{const v=$('#na').value;if(v.trim()){addAcc([v]);$('#na').value=''}};
+$('#add').onclick=na;$('#na').addEventListener('keydown',e=>{if(e.key=='Enter')na()});
+$('#hrs').addEventListener('change',e=>{S.hrs=Math.max(1,+e.target.value||5);save();render()});
+$('#bulkb').onclick=()=>{$('#bak').value=JSON.stringify(S);$('#err').textContent='';$('#dlg').showModal()};
+$('#bulkAdd').onclick=()=>{addAcc($('#bulk').value.split('\n'));$('#bulk').value='';$('#dlg').close()};
+$('#bakLoad').onclick=()=>{try{const s=JSON.parse($('#bak').value);if(!s||!Array.isArray(s.acc))throw 0;try{localStorage.setItem(K+'_prev',JSON.stringify(S))}catch(e){}S=norm(s);save();render();$('#dlg').close()}catch(e){$('#err').textContent='Yedek metni geçersiz.'}};
+$('#cls').onclick=()=>$('#dlg').close();
+// Kotlin tarafından çağrılır
+window.setLimit=(id,ms)=>{const a=S.acc.find(x=>x.id==id);if(!a)return;a.until=Date.now()+(ms>0?ms:S.hrs*36e5);a.auto=false;was[a.id]=true;logLim(id);A.alarm(id,a.name,String(a.until));save();render()};
+window.setFree=id=>{const a=S.acc.find(x=>x.id==id);if(!a)return;a.until=0;a.auto=false;A.cancel(id);save();render()};
+window.refresh=()=>render();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+setInterval(()=>{let ex=false;S.acc.forEach(a=>{const f=full(a);if(was[a.id]&&!f){a.sig='';a.auto=false;a.pend=Date.now()+18e5;save();A.reload(a.id)}was[a.id]=f});document.querySelectorAll('[data-t]').forEach(el=>{const r=el.dataset.t-Date.now();r<=0?ex=true:el.textContent=fmt(r)});sum();if(ex&&!document.activeElement.matches('input,textarea'))render()},1000);
+/*DET*/
+const EXH=/usage cap|try again|tekrar dene|hit (your|the)|duraklat|paused|yeniden açıl|reopen|kalmad|ulaştınız|ulaştı|doldu|aşıldı|limit reached|reached (your|the|its)|hit your|out of|ran out|exceeded|no (free )?messages? left/i;
+const DAYS={pazartesi:1,salı:2,çarşamba:3,perşembe:4,cuma:5,cumartesi:6,pazar:0,monday:1,tuesday:2,wednesday:3,thursday:4,friday:5,saturday:6,sunday:0};
+function parseReset(t){
+ const now=new Date();let m=t.match(/(\d{1,2}):(\d{2})\s*([ap]\.?m\.?)?/i)||t.match(/\b(\d{1,2})()\s*([ap]m)\b/i);
+ if(m){let h=+m[1],mi=+m[2]||0,ap=(m[3]||'').toLowerCase();if(ap.startsWith('p')&&h<12)h+=12;if(ap.startsWith('a')&&h==12)h=0;if(h>23||mi>59)return 0;
+  const d=new Date(now);d.setHours(h,mi,0,0);const low=lc(t),wd=Object.keys(DAYS).find(k=>new RegExp('(^|[^a-zçğıöşü])'+k+'($|[^a-zçğıöşü])').test(low));
+  if(/yarın|tomorrow/i.test(t))d.setDate(d.getDate()+1);
+  else if(wd){let add=(DAYS[wd]-d.getDay()+7)%7;if(!add&&d<=now)add=7;d.setDate(d.getDate()+add)}
+  else if(d<=now){if(now-d<54e5)return 0;d.setDate(d.getDate()+1)}
+  return d.getTime()}
+ const hh=t.match(/(\d+)\s*(saat|hours?|hrs?)\b/i),mm=t.match(/(\d+)\s*(dakika|dk|minutes?|mins?)\b/i);
+ return hh||mm?Date.now()+((hh?+hh[1]:0)*60+(mm?+mm[1]:0))*6e4:0}
+function detect(L){
+ for(let i=L.length-1;i>=0;i--)for(const t of[L[i],(L[i-1]||'')+' '+L[i]]){
+  if(EXH.test(t)){const u=parseReset(t);if(u&&u>Date.now()&&u<Date.now()+8*864e5)return{line:t.trim(),until:u}}}
+ return null}
+/*END*/
+const was={};S.acc.forEach(a=>was[a.id]=full(a));
+const logLim=id=>{S.log=(S.log||[]).concat({t:Date.now(),id}).slice(-500)};
+window.onScan=(id,L)=>{const a=S.acc.find(x=>x.id==id);if(!a)return;
+ if(S.cont&&a.pend&&(a.prov||'claude')=='claude'){if(Date.now()>a.pend)a.pend=0;else if(!full(a))A.resume(id)}
+ if(S.det===false)return;
+ const r=detect(L||[]);if(!r){a.ign='';return}
+ if(r.line===a.sig||r.line===a.ign)return;
+ const same=a.auto&&a.until>Date.now()&&Math.abs(a.until-r.until)<18e4;
+ a.until=r.until;a.sig=r.line;a.auto=true;was[a.id]=true;save();A.alarm(a.id,a.name,String(a.until));
+ if(!same){logLim(a.id);A.toast(a.name+': limit algılandı, '+when(r.until)+' açılır')}
+ document.activeElement.matches('input,textarea')?sum():render()};
+window.onClicked=id=>{const a=S.acc.find(x=>x.id==id);if(a){a.pend=0;save();A.toast(a.name+': “Devam et”e basıldı')}};
+$('#det').addEventListener('change',e=>{S.det=e.target.checked;save()});
+$('#cont').addEventListener('change',e=>{S.cont=e.target.checked;save()});
+S.acc.filter(a=>full(a)&&!pv(a).ext).forEach(a=>A.preload(a.id,pv(a).url));
+window.defHrs=()=>S.hrs;
+S.acc.filter(full).forEach(a=>A.alarm(a.id,a.name,String(a.until)));
+setInterval(()=>S.acc.forEach(a=>{if(!full(a)&&!(a.pend>Date.now())&&a.used&&Date.now()-a.used>18e5){a.used=0;save();A.close(a.id)}}),6e4);
+try{if(!A.profiles())$('#warn').style.display='block'}catch(e){}
+render();
+</script></body></html>

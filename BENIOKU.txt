@@ -1,0 +1,6 @@
+CHATGPT HESAP YONETICISI (Android) - Hexcode 1982
+
+1) Android Studio'da File > Open > bu klasoru sec. Gradle sync bitsin.
+2) Build > Build APK(s). Dosya: app/build/outputs/apk/debug/app-debug.apk
+3) APK'yi telefona at, kur ("bilinmeyen kaynaklardan kurulum" izni gerekir) ya da USB ile Run tusuna bas.
+4) Ayri oturum icin telefonda Android System WebView 110+ gerekir. Giris: e-posta ile; gelen baglantiyi kopyala, ust cubuktaki "Link" ile ac.
